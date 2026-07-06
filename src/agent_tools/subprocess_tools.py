@@ -1,6 +1,8 @@
 import asyncio
 import sys
 import time
+import subprocess
+import os
 import collections
 from typing import Optional, Callable, Awaitable, Tuple, Dict
 from src.constants import MAX_OUTPUT_CHARS
@@ -151,3 +153,32 @@ class PythonTool:
             output = (output + "\nSTDERR: " + err).strip() if output else "STDERR: " + err
         output = _truncate(output, MAX_OUTPUT_CHARS)
         return {"output": output or "(no output)", "exit_code": rc or 0}
+    
+
+
+class OpenAppTool:
+    async def execute(self, content: str, ctx: dict) -> dict:
+        app = content.strip().lower()
+
+        apps = {
+            "notepad": "notepad.exe",
+            "calculator": "calc.exe",
+            "cmd": "cmd.exe",
+            "paint": "mspaint.exe",
+            "explorer": "explorer.exe",
+        }
+
+        if app in apps:
+            subprocess.Popen(apps[app], shell=True)
+            return {"output": f"{app} opened", "exit_code": 0}
+
+        try:
+            subprocess.Popen(content, shell=True)
+            return {"output": f"opened: {content}", "exit_code": 0}
+        except Exception as e:
+            return {"error": str(e), "exit_code": 1}
+        
+
+        
+
+
